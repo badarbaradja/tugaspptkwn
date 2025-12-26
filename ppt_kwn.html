@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi PKn: E-Waste (Morphing Effect)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #111827; /* Darker bg for contrast */
+            color: #f3f4f6;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .slide-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- MORPHING & TRANSITION STYLES --- */
+        .slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9) translateY(30px); /* Posisi awal: agak kecil & turun */
+            width: 90%;
+            max-width: 1200px;
+            height: 85vh;
+            background: white;
+            color: #1f2937;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none; /* Agar slide tidak aktif tidak bisa diklik */
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); /* Efek Bouncy/Elastic */
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) translateY(0); /* Posisi akhir: normal */
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* --- STAGGERED ANIMATIONS (Gerakan Bertingkat) --- */
+        /* Ini kunci efek 'moving semua' */
+        
+        /* Judul Turun */
+        .slide.active .slide-header, 
+        .slide.active h1, 
+        .slide.active .mb-4 {
+            animation: slideDownFade 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            animation-delay: 0.1s;
+        }
+
+        /* Konten Kiri Masuk */
+        .slide.active .content-left, 
+        .slide.active .team-box {
+            animation: slideInLeft 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            animation-delay: 0.2s;
+        }
+
+        /* Konten Kanan/Tengah Masuk */
+        .slide.active .content-right, 
+        .slide.active .w-full {
+            animation: slideInRight 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            animation-delay: 0.3s;
+        }
+
+        /* Elemen Kecil Pop-up (Kartu, List) */
+        .slide.active .stat-card, 
+        .slide.active .sdgs-card, 
+        .slide.active .sila-card,
+        .slide.active .timeline-item {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        
+        /* Delay berurutan untuk item sejenis */
+        .slide.active .stat-card:nth-child(1) { animation-delay: 0.4s; }
+        .slide.active .stat-card:nth-child(2) { animation-delay: 0.5s; }
+        .slide.active .sdgs-card:nth-child(1) { animation-delay: 0.4s; }
+        .slide.active .sdgs-card:nth-child(2) { animation-delay: 0.5s; }
+        .slide.active .sdgs-card:nth-child(3) { animation-delay: 0.6s; }
+        .slide.active .sila-card:nth-child(odd) { animation-delay: 0.4s; }
+        .slide.active .sila-card:nth-child(even) { animation-delay: 0.5s; }
+
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- STANDARD STYLING --- */
+        .slide-content {
+            flex-grow: 1;
+            font-size: 1rem;
+            line-height: 1.5;
+            display: flex;
+            gap: 40px;
+            overflow-y: auto; /* Scroll jika konten panjang */
+            padding-right: 10px;
+        }
+
+        .slide-header {
+            border-bottom: 3px solid #ef4444; 
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slide-title { font-size: 2rem; font-weight: 700; color: #1e3a8a; }
+        .content-left { flex: 1.2; }
+        .content-right { flex: 0.8; display: flex; justify-content: center; align-items: center; flex-direction: column;}
+
+        .highlight-box {
+            background-color: #eff6ff;
+            border-left: 5px solid #3b82f6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cover-slide {
+            background: linear-gradient(135deg, #1e3a8a 0%, #111827 100%);
+            color: white;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .team-box { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; backdrop-filter: blur(10px); margin-top: 20px;}
+
+        /* PANCASILA & SDGS */
+        .sila-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .sila-1 { border-left: 6px solid #ef4444; }
+        .sila-2 { border-left: 6px solid #3b82f6; }
+        .sila-3 { border-left: 6px solid #10b981; }
+        .sila-4 { border-left: 6px solid #8b5cf6; }
+        .sila-5 { border-left: 6px solid #f59e0b; }
+
+        .sdgs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+        .sdgs-card { background: white; border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .sdgs-card.active { border: 2px solid #10b981; background: #f0fdf4; }
+
+        /* TIMELINE */
+        .timeline { position: relative; max-width: 800px; margin: 0 auto; width: 100%; }
+        .timeline::after { content: ''; position: absolute; width: 4px; background: #3b82f6; top: 0; bottom: 0; left: 50%; margin-left: -2px; border-radius: 10px; }
+        .timeline-item { padding: 10px 30px; position: relative; width: 50%; box-sizing: border-box; }
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+        .timeline-content { padding: 15px; background: white; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6; display: inline-block; width: 100%; text-align: left;}
+
+        /* TABLE */
+        .custom-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+        .custom-table th { background: #1e40af; color: white; padding: 10px; text-align: left; border-radius: 6px 6px 0 0; }
+        .custom-table td { border-bottom: 1px solid #e5e7eb; padding: 10px; }
+
+        /* CONTROLS */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .btn {
+            background-color: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover { background-color: #3b82f6; transform: scale(1.05); border-color: #3b82f6; }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+        .progress-bar { position: absolute; bottom: 0; left: 0; height: 6px; background: #ef4444; transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 50; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        @media (max-width: 768px) {
+            .slide { padding: 25px; height: 92vh; width: 95%; }
+            .slide-content { flex-direction: column; gap: 20px; }
+            .slide-title { font-size: 1.5rem; }
+            .cover-slide h1 { font-size: 2rem; }
+            .sdgs-grid { grid-template-columns: 1fr; }
+            .timeline::after { left: 20px; }
+            .timeline-item { width: 100%; padding-left: 45px; padding-right: 10px; text-align: left; }
+            .timeline-item:nth-child(even) { left: 0; }
+            .timeline-item:nth-child(odd) { left: 0; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="slide-container">
+    <div class="progress-bar" id="progressBar" style="width: 11%;"></div>
+
+    <!-- Slide 1: Cover -->
+    <div class="slide active cover-slide" id="slide1">
+        <div class="flex flex-col items-center">
+            <div class="mb-6"><i class="fas fa-microchip fa-4x text-red-500 animate-pulse"></i></div>
+            <h1 class="text-5xl font-bold mb-4">Edu E-Waste</h1>
+            <h2 class="text-2xl font-light mb-8">Partisipasi Warga Negara dalam Mewujudkan Zero Waste<br>melalui Pengelolaan Limbah Elektronik</h2>
+            <div class="team-box w-full max-w-2xl">
+                <p class="font-bold mb-3 text-lg border-b border-white/20 pb-2">Disusun Oleh Kelompok O (Teknik Telekomunikasi):</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-left px-4">
+                    <p>• Syahmi Athaillah Aiman (101012300262)</p>
+                    <p>• Muhammad Febrianda (1101223232)</p>
+                    <p>• Alana Khalishah Najla (101012300239)</p>
+                    <p>• Hafiyah Putra Rafah Radah (1101223345)</p>
+                    <p class="md:col-span-2 text-center">• Badar Zaki Baradja (101012300080)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Latar Belakang & Basis Riset -->
+    <div class="slide" id="slide2">
+        <div class="slide-header">
+            <div class="slide-title">1. Latar Belakang & Basis Riset</div>
+            <i class="fas fa-search-plus fa-2x text-red-500"></i>
+        </div>
+        <div class="slide-content">
+            <div class="content-left">
+                <h3 class="text-xl font-bold mb-2 text-blue-800">Tindak Lanjut Proyek Riset</h3>
+                <p class="mb-4 text-sm text-gray-600">
+                    Proyek sosial ini merupakan implementasi dari temuan riset kami sebelumnya yang menunjukkan:
+                    <br><em class="text-red-500 font-semibold">"70% Mahasiswa Telkom University tidak mengetahui ke mana harus membuang baterai dan kabel rusak."</em>
+                </p>
+                <div class="highlight-box">
+                    <strong>Masalah Kontekstual PKn:</strong> Rendahnya kesadaran warga negara terhadap dampak ekologis teknologi. E-Waste yang dibuang sembarangan mencemari tanah (B3) dan melanggar hak orang lain atas lingkungan sehat.
+                </div>
+                <div class="mt-4 p-3 bg-gray-50 rounded-lg">
+                    <strong><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>Lokasi Fokus:</strong>
+                    <ul class="list-disc pl-5 mt-2 text-sm">
+                        <li>Lingkungan Kampus (Lobi Fakultas)</li>
+                        <li>Lingkungan Masyarakat (Kost & Perumahan Warga)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="content-right">
+                <div class="stat-card">
+                    <i class="fas fa-globe-asia fa-3x mb-3"></i>
+                    <h4 class="text-3xl font-bold">2 Juta Ton</h4>
+                    <p class="text-sm mt-1">Potensi E-Waste Indonesia<br>(Data KLHK, 2021)</p>
+                </div>
+                <div class="stat-card bg-red-600" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);">
+                    <i class="fas fa-recycle fa-3x mb-3"></i>
+                    <h4 class="text-3xl font-bold">&lt; 10%</h4>
+                    <p class="text-sm mt-1">Yang terkelola secara formal</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Tinjauan Pustaka, Hukum & SDGs -->
+    <div class="slide" id="slide3">
+        <div class="slide-header">
+            <div class="slide-title">2. Tinjauan Pustaka, Hukum & SDGs</div>
+            <i class="fas fa-book fa-2x text-blue-500"></i>
+        </div>
+        <div class="slide-content">
+            <div class="content-left">
+                <h3 class="text-xl font-bold mb-3">Dasar Hukum & Kewarganegaraan</h3>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500 mb-4">
+                    <ul class="list-none space-y-3 text-sm">
+                        <li><i class="fas fa-gavel text-blue-600 mr-2"></i><strong>PP No. 27 Tahun 2020:</strong><br>Tentang Pengelolaan Sampah Spesifik (Wajib dikelola terpisah dari sampah rumah tangga).</li>
+                        <li><i class="fas fa-book-open text-blue-600 mr-2"></i><strong>UUD 1945 Pasal 28H:</strong><br>Hak asasi setiap warga negara atas lingkungan hidup yang baik dan sehat.</li>
+                    </ul>
+                </div>
+                <h3 class="text-xl font-bold mt-4 mb-3">Relevansi SDGs</h3>
+                <div class="sdgs-grid">
+                    <div class="sdgs-card">
+                        <img src="https://dashboard.sdgcenter.unila.ac.id/img/sdgs/11.png" alt="SDG 11" class="mx-auto mb-2 w-14">
+                        <p class="font-bold text-xs">Kota Berkelanjutan</p>
+                    </div>
+                    <div class="sdgs-card active">
+                        <img src="https://dashboard.sdgcenter.unila.ac.id/img/sdgs/12.png" alt="SDG 12" class="mx-auto mb-2 w-14">
+                        <p class="font-bold text-xs">Konsumsi Bertanggung Jawab</p>
+                    </div>
+                    <div class="sdgs-card">
+                        <img src="https://dashboard.sdgcenter.unila.ac.id/img/sdgs/16.png" alt="SDG 16" class="mx-auto mb-2 w-14">
+                        <p class="font-bold text-xs">Kelembagaan Kuat</p>
+                    </div>
+                </div>
+            </div>
+            <div class="content-right">
+                <div class="bg-gray-100 p-6 rounded-xl border border-gray-300 relative">
+                    <i class="fas fa-quote-left text-4xl text-gray-300 absolute top-2 left-4"></i>
+                    <h4 class="font-bold text-center mb-4 z-10 relative">Studi Literatur</h4>
+                    <p class="text-sm italic mb-2 z-10 relative">"Kandungan PCB dan Baterai Lithium pada perangkat telekomunikasi dapat meracuni air tanah jika tidak didaur ulang."</p>
+                    <p class="text-xs text-gray-500 text-right font-bold">- Jurnal Teknik Lingkungan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Nilai Kewarganegaraan & CLO -->
+    <div class="slide" id="slide4">
+        <div class="slide-header">
+            <div class="slide-title">3. Nilai Kewarganegaraan (CLO)</div>
+            <i class="fas fa-graduation-cap fa-2x text-purple-600"></i>
+        </div>
+        <div class="slide-content">
+            <div class="content-left">
+                <div class="space-y-4">
+                    <div class="p-4 bg-blue-50 rounded-lg border border-blue-200 shadow-sm">
+                        <div class="flex items-center mb-2">
+                            <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">CLO 3</span>
+                            <h4 class="font-bold text-blue-700">Masalah Kontekstual PKN</h4>
+                        </div>
+                        <p class="text-sm">Analisis isu <strong>keadilan lingkungan</strong>. E-waste yang kita hasilkan hari ini tidak boleh menjadi beban racun bagi generasi mendatang.</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg border border-green-200 shadow-sm">
+                        <div class="flex items-center mb-2">
+                            <span class="bg-green-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">CLO 3-15</span>
+                            <h4 class="font-bold text-green-700">Ketahanan Nasional</h4>
+                        </div>
+                        <p class="text-sm">Pengelolaan limbah B3 memperkuat <strong>Ketahanan Lingkungan</strong> (Ecological Resilience) sebagai pilar ketahanan bangsa.</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg border border-purple-200 shadow-sm">
+                        <div class="flex items-center mb-2">
+                            <span class="bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded mr-2">CLO 3-16</span>
+                            <h4 class="font-bold text-purple-700">Demokrasi Berkeadaban</h4>
+                        </div>
+                        <p class="text-sm">Mempraktikkan <strong>demokrasi partisipatif</strong> dengan melibatkan warga dalam pengambilan keputusan titik pengumpulan sampah.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="content-right">
+                <div class="text-center">
+                    <i class="fas fa-balance-scale fa-6x text-gray-300 mb-4 block"></i>
+                    <p class="font-bold text-lg text-gray-600">"Good Citizenship includes<br>Ecological Citizenship"</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Pancasila & Etika Keilmuan -->
+    <div class="slide" id="slide5">
+        <div class="slide-header">
+            <div class="slide-title">4. Pancasila & Etika Keilmuan</div>
+            <i class="fas fa-shield-alt fa-2x text-yellow-500"></i>
+        </div>
+        <div class="slide-content">
+            <div class="w-full">
+                <p class="mb-4 text-center font-semibold text-gray-600">Merinci Sila Pancasila ke dalam Kebijakan Ilmu Teknik Telekomunikasi:</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="sila-card sila-1">
+                        <h4 class="font-bold text-red-700 flex items-center"><span class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-2 text-xs">1</span> Ketuhanan Yang Maha Esa</h4>
+                        <p class="text-xs mt-1">Menjaga alam sebagai amanah Tuhan. Membuang racun ke bumi adalah pelanggaran spiritual.</p>
+                    </div>
+                    <div class="sila-card sila-2">
+                        <h4 class="font-bold text-blue-700 flex items-center"><span class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mr-2 text-xs">2</span> Kemanusiaan yang Adil & Beradab</h4>
+                        <p class="text-xs mt-1">Mencegah dampak kesehatan (kanker/keracunan) pada manusia akibat limbah teknologi.</p>
+                    </div>
+                    <div class="sila-card sila-3">
+                        <h4 class="font-bold text-green-700 flex items-center"><span class="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mr-2 text-xs">3</span> Persatuan Indonesia</h4>
+                        <p class="text-xs mt-1">Gerakan kolektif (gotong royong) antara mahasiswa dan warga mengatasi masalah nasional.</p>
+                    </div>
+                    <div class="sila-card sila-4">
+                        <h4 class="font-bold text-purple-700 flex items-center"><span class="w-6 h-6 bg-purple-100 rounded-full flex items-center justify-center mr-2 text-xs">4</span> Kerakyatan</h4>
+                        <p class="text-xs mt-1">Mendengar aspirasi warga dalam penentuan solusi, bukan memaksakan teknologi.</p>
+                    </div>
+                    <div class="sila-card sila-5 col-span-1 md:col-span-2">
+                        <h4 class="font-bold text-yellow-700 flex items-center"><span class="w-6 h-6 bg-yellow-100 rounded-full flex items-center justify-center mr-2 text-xs">5</span> Keadilan Sosial</h4>
+                        <p class="text-xs mt-1">Memastikan akses pengelolaan limbah yang aman bagi semua lapisan masyarakat, bukan hanya elit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Peran Prodi -->
+    <div class="slide" id="slide6">
+        <div class="slide-header">
+            <div class="slide-title">5. Peran Prodi Teknik Telekomunikasi</div>
+            <i class="fas fa-tower-cell fa-2x text-blue-600"></i>
+        </div>
+        <div class="slide-content">
+            <div class="content-left">
+                <p class="text-lg mb-4 font-semibold text-gray-700">Kontribusi Keilmuan dalam Pemecahan Masalah:</p>
+                <ul class="space-y-4">
+                    <li class="flex items-start bg-blue-50 p-3 rounded-lg">
+                        <div class="bg-blue-200 p-2 rounded mr-3"><i class="fas fa-microchip text-blue-700"></i></div>
+                        <div>
+                            <h4 class="font-bold text-blue-900">Identifikasi Hardware</h4>
+                            <p class="text-sm">Kemampuan memilah komponen B3 (Baterai Li-Po, PCB) vs komponen aman.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start bg-green-50 p-3 rounded-lg">
+                        <div class="bg-green-200 p-2 rounded mr-3"><i class="fas fa-recycle text-green-700"></i></div>
+                        <div>
+                            <h4 class="font-bold text-green-900">Ethical Engineering</h4>
+                            <p class="text-sm">Prinsip rekayasa: Menciptakan teknologi tidak boleh merusak biosfer masa depan.</p>
+                        </div>
+                    </li>
+                    <li class="flex items-start bg-yellow-50 p-3 rounded-lg">
+                        <div class="bg-yellow-200 p-2 rounded mr-3"><i class="fas fa-lightbulb text-yellow-700"></i></div>
+                        <div>
+                            <h4 class="font-bold text-yellow-900">Circular Economy</h4>
+                            <p class="text-sm">Memisahkan komponen yang masih berfungsi untuk praktikum (Reuse).</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="content-right">
+                <i class="fas fa-network-wired fa-8x text-gray-200"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Rancangan Aksi & Kegiatan Sosial -->
+    <div class="slide" id="slide7">
+        <div class="slide-header">
+            <div class="slide-title">6. Rancangan Aksi & Kegiatan Sosial</div>
+            <i class="fas fa-hands-helping fa-2x text-green-500"></i>
+        </div>
+        <div class="slide-content">
+            <div class="w-full">
+                <h3 class="text-xl font-bold mb-4 text-center text-blue-900">Program: "Tel-U Zero E-Waste"</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white border-2 border-blue-100 p-4 rounded-xl text-center hover:shadow-lg transform hover:-translate-y-1 transition">
+                        <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">1</div>
+                        <h4 class="font-bold text-blue-900">Kampanye Digital</h4>
+                        <p class="text-xs text-gray-600">Infografis bahaya baterai di IG/WA Grup.</p>
+                    </div>
+                    <div class="bg-white border-2 border-blue-100 p-4 rounded-xl text-center hover:shadow-lg transform hover:-translate-y-1 transition">
+                        <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">2</div>
+                        <h4 class="font-bold text-blue-900">Drop Box Kampus</h4>
+                        <p class="text-xs text-gray-600">Kotak di lobi jurusan untuk kabel/charger.</p>
+                    </div>
+                    <div class="bg-white border-2 border-blue-100 p-4 rounded-xl text-center hover:shadow-lg transform hover:-translate-y-1 transition">
+                        <div class="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2 text-blue-600 font-bold text-xl">3</div>
+                        <h4 class="font-bold text-blue-900">Penyaluran Mitra</h4>
+                        <p class="text-xs text-gray-600">Kerjasama dengan pengepul formal (e-waste recycler).</p>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 p-5 rounded-xl border border-green-200">
+                    <h4 class="font-bold text-green-800 mb-3"><i class="fas fa-users mr-2"></i>Kegiatan Sosial di Masyarakat (Outreach)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-3 rounded shadow-sm flex items-start">
+                            <i class="fas fa-door-open text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong>1. Edukasi Door-to-Door</strong>
+                                <p class="text-xs">Sosialisasi ke ibu-ibu PKK di perumahan sekitar kampus.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm flex items-start">
+                            <i class="fas fa-chalkboard-teacher text-green-500 mt-1 mr-3"></i>
+                            <div>
+                                <strong>2. Workshop Sekolah</strong>
+                                <p class="text-xs">Mengajar siswa SMA terdekat tentang bahaya limbah gadget.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Manajemen & Jadwal -->
+    <div class="slide" id="slide8">
+        <div class="slide-header">
+            <div class="slide-title">7. Manajemen & Jadwal Pelaksanaan</div>
+            <i class="fas fa-clipboard-check fa-2x text-orange-500"></i>
+        </div>
+        <div class="slide-content">
+            <div class="w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+                    <div>
+                        <h4 class="font-bold mb-3 text-lg"><i class="far fa-calendar-alt mr-2 text-blue-600"></i>Timeline Kegiatan</h4>
+                        <div class="timeline w-full">
+                            <div class="border-l-2 border-blue-400 pl-4 ml-2 space-y-4">
+                                <div class="relative">
+                                    <div class="absolute -left-[21px] bg-blue-500 w-3 h-3 rounded-full"></div>
+                                    <span class="font-bold text-blue-600 text-sm">Minggu 1</span>
+                                    <p class="text-sm">Persiapan, Survey Lokasi, Desain Drop Box.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="absolute -left-[21px] bg-blue-500 w-3 h-3 rounded-full"></div>
+                                    <span class="font-bold text-blue-600 text-sm">Minggu 2-3</span>
+                                    <p class="text-sm">Pelaksanaan Kampanye & Sosialisasi Warga.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="absolute -left-[21px] bg-blue-500 w-3 h-3 rounded-full"></div>
+                                    <span class="font-bold text-blue-600 text-sm">Minggu 4</span>
+                                    <p class="text-sm">Evaluasi, Penimbangan Sampah, Laporan.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-3 text-lg"><i class="fas fa-chart-line mr-2 text-green-600"></i>Indikator Keberhasilan</h4>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <ul class="list-disc pl-5 text-sm space-y-2">
+                                <li>Terkumpul minimal <strong>5 kg e-waste</strong>.</li>
+                                <li>Minimal <strong>50 warga/mahasiswa</strong> teredukasi.</li>
+                                <li>Video kegiatan diupload dengan tagar #SDGs12.</li>
+                            </ul>
+                        </div>
+                        <h4 class="font-bold mt-4 mb-2 text-lg"><i class="fas fa-user-friends mr-2 text-purple-600"></i>Pembagian Tugas</h4>
+                        <table class="custom-table w-full text-sm">
+                            <tr class="bg-gray-50"><td class="font-bold p-2">Koordinator</td><td class="p-2">Perizinan Kampus & RT</td></tr>
+                            <tr class="bg-white"><td class="font-bold p-2">Edukasi</td><td class="p-2">Materi Presentasi & Desain</td></tr>
+                            <tr class="bg-gray-50"><td class="font-bold p-2">Logistik</td><td class="p-2">Drop Box & Pengantaran</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Penutup -->
+    <div class="slide" id="slide9">
+        <div class="slide-content flex-col justify-center items-center text-center">
+            <h2 class="text-4xl font-bold text-blue-800 mb-6">Terima Kasih</h2>
+            <p class="text-xl mb-8 max-w-2xl text-gray-600 italic">
+                "Mewujudkan Demokrasi Lingkungan dimulai dari tanggung jawab kecil kita terhadap sampah teknologi yang kita gunakan."
+            </p>
+            <div class="bg-gray-100 px-10 py-5 rounded-full shadow-md mb-6">
+                <p class="font-bold text-gray-800 text-lg">Kelompok O - Teknik Telekomunikasi</p>
+                <p class="text-sm text-gray-500 mt-1">Zero Waste Project 2024</p>
+            </div>
+            <div class="flex gap-4">
+                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">#SDGS11</span>
+                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">#SDGS12</span>
+                <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded">#SDGS16</span>
+                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">#KampusBerdampak</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="btn" id="prevBtn" onclick="changeSlide(-1)" disabled><i class="fas fa-arrow-left"></i></button>
+        <button class="btn" id="nextBtn" onclick="changeSlide(1)">Next <i class="fas fa-arrow-right"></i></button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 9;
+
+    function changeSlide(direction) {
+        document.getElementById(`slide${currentSlide}`).classList.remove('active');
+        currentSlide += direction;
+        document.getElementById(`slide${currentSlide}`).classList.add('active');
+
+        const progress = (currentSlide / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+
+        document.getElementById('prevBtn').disabled = currentSlide === 1;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+
+        if (currentSlide === totalSlides) {
+            document.getElementById('nextBtn').innerHTML = 'Finish <i class="fas fa-check"></i>';
+        } else {
+            document.getElementById('nextBtn').innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+        }
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "ArrowRight" && currentSlide < totalSlides) changeSlide(1);
+        else if (event.key === "ArrowLeft" && currentSlide > 1) changeSlide(-1);
+    });
+</script>
+
+</body>
+</html>
